@@ -1,0 +1,56 @@
+schema_version: 1
+
+context:
+  name: pkg-config
+  version: "1.6.8"
+  ruby_min: "3.3"
+
+package:
+  name: rb-pkg-config
+  version: ${{ version }}
+
+source:
+  url: https://rubygems.org/downloads/${{ name }}-${{ version }}.gem
+  sha256: 7045fa6e185929fa7329f39c6fac934b0df70d643f3e0954c4a2e592355ea2e8
+
+build:
+  number: 0
+  noarch: generic
+  script:
+    - gem install -N -l -V --norc --ignore-dependencies ${{ name }}-${{ version }}.gem
+    - gem unpack ${{ name }}-${{ version }}.gem
+
+requirements:
+  host:
+    - ruby ${{ ruby_min }}.*
+  run:
+    - ruby >=${{ ruby_min }}
+
+tests:
+  - package_contents:
+      files:
+        - share/rubygems/gems/${{ name }}-${{ version }}/lib/pkg-config.rb
+        - share/rubygems/specifications/${{ name }}-${{ version }}.gemspec
+  - script:
+      - ruby -r pkg-config -e 'exit 0'
+    requirements:
+      run:
+        - ruby ${{ ruby_min }}.*
+  - script:
+      - ruby -r pkg-config -e 'exit 0'
+    requirements:
+      run:
+        - ruby 4.0.*
+
+about:
+  homepage: https://rubygems.org/gems/pkg-config
+  license: LGPL-2.1-or-later
+  license_file: ${{ name }}-${{ version }}/LGPL-2.1
+  summary: pkg-config can be used in your extconf.rb to properly detect need libraries for compiling Ruby native extensions
+  documentation: https://www.rubydoc.info/gems/pkg-config
+  repository: https://github.com/ruby-gnome/pkg-config
+
+extra:
+  recipe-maintainers:
+    - sodre
+    - conda-forge/ruby
